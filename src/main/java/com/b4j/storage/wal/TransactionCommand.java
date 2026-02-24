@@ -1,4 +1,4 @@
-package com.b4j.storage;
+package com.b4j.storage.wal;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

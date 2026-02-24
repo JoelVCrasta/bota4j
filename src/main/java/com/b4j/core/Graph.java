@@ -1,9 +1,9 @@
 package com.b4j.core;
 
 import com.b4j.config.DbConfig;
-import com.b4j.storage.WriteAheadLog;
-import com.b4j.storage.Operation;
-import com.b4j.storage.TransactionCommand;
+import com.b4j.storage.wal.WriteAheadLog;
+import com.b4j.storage.wal.Operation;
+import com.b4j.storage.wal.TransactionCommand;
 
 import java.util.*;
 
