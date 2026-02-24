@@ -1,9 +1,7 @@
 package com.b4j.core;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.ToString;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import lombok.*;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -12,6 +10,7 @@ import java.util.UUID;
 @Data
 @Builder
 @AllArgsConstructor
+@NoArgsConstructor
 public class Edge {
     @Builder.Default
     private final UUID id = UUID.randomUUID();
@@ -20,10 +19,12 @@ public class Edge {
     private UUID fromId;
     private UUID toId;
 
+    @JsonIgnore
     @ToString.Exclude
-    private transient Node from;
+    private Node from;
+    @JsonIgnore
     @ToString.Exclude
-    private transient Node to;
+    private Node to;
 
     @Builder.Default
     private Map<String, Object> properties = new HashMap<>();

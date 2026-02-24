@@ -1,15 +1,14 @@
 package com.b4j.core;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.ToString;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import lombok.*;
 
 import java.util.*;
 
 @Data
 @Builder
 @AllArgsConstructor
+@NoArgsConstructor
 public class Node {
     @Builder.Default
     private final UUID id = UUID.randomUUID();
@@ -19,10 +18,12 @@ public class Node {
     @Builder.Default
     private Map<String, Object> properties = new HashMap<>();
 
+    @JsonIgnore
     @Builder.Default
     @ToString.Exclude
     private List<Edge> outgoing = new ArrayList<>();
 
+    @JsonIgnore
     @Builder.Default
     @ToString.Exclude
     private List<Edge> incoming = new ArrayList<>();
