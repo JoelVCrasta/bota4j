@@ -1,7 +1,7 @@
 package com.b4j.core;
 
 import com.b4j.config.DbConfig;
-import com.b4j.storage.Journaler;
+import com.b4j.storage.WriteAheadLog;
 import com.b4j.storage.Operation;
 import com.b4j.storage.TransactionCommand;
 
@@ -10,10 +10,10 @@ import java.util.*;
 public class Graph {
     private final Map<UUID, Node> nodes = new HashMap<>();
     private final Map<UUID, Edge> edges = new HashMap<>();
-    private final Journaler journaler;
+    private final WriteAheadLog wal;
 
     public Graph (String dbName) {
-        this.journaler = new Journaler(DbConfig.DEFAULT_DB_PATH + dbName);
+        this.wal = new WriteAheadLog(DbConfig.DEFAULT_DB_PATH + dbName);
     }
 
     public Node addNode(String label, Map<String, Object> props) {
@@ -24,7 +24,7 @@ public class Graph {
 
         nodes.put(node.getId(), node);
 
-        journaler.log(TransactionCommand.builder()
+        wal.log(TransactionCommand.builder()
                 .op(Operation.ADD_NODE)
                 .id(node.getId())
                 .label(label)
@@ -47,7 +47,7 @@ public class Graph {
 
         nodes.remove(id);
 
-        journaler.log(TransactionCommand.builder()
+        wal.log(TransactionCommand.builder()
                 .op(Operation.DELETE_NODE)
                 .id(id)
                 .build());
@@ -69,7 +69,7 @@ public class Graph {
         from.getOutgoing().add(edge);
         to.getIncoming().add(edge);
 
-        journaler.log(TransactionCommand.builder()
+        wal.log(TransactionCommand.builder()
                 .op(Operation.ADD_EDGE)
                 .id(edge.getId())
                 .label(type)
@@ -97,7 +97,7 @@ public class Graph {
 
         edges.remove(id);
 
-        journaler.log(TransactionCommand.builder()
+        wal.log(TransactionCommand.builder()
                 .op(Operation.DELETE_EDGE)
                 .id(id)
                 .build());
@@ -111,7 +111,7 @@ public class Graph {
 
         node.getProperties().put(key, value);
 
-        journaler.log(TransactionCommand.builder()
+        wal.log(TransactionCommand.builder()
                 .op(Operation.UPDATE_N_PROP)
                 .id(id)
                 .key(key)
@@ -127,7 +127,7 @@ public class Graph {
 
         node.getProperties().remove(key);
 
-        journaler.log(TransactionCommand.builder()
+        wal.log(TransactionCommand.builder()
                 .op(Operation.DELETE_N_PROP)
                 .id(id)
                 .key(key)
@@ -142,7 +142,7 @@ public class Graph {
 
         edge.getProperties().put(key, value);
 
-        journaler.log(TransactionCommand.builder()
+        wal.log(TransactionCommand.builder()
                 .op(Operation.UPDATE_E_PROP)
                 .id(id)
                 .key(key)
@@ -158,7 +158,7 @@ public class Graph {
 
         edge.getProperties().remove(key);
 
-        journaler.log(TransactionCommand.builder()
+        wal.log(TransactionCommand.builder()
                 .op(Operation.DELETE_E_PROP)
                 .id(id)
                 .key(key)

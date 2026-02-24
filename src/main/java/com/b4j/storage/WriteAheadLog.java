@@ -6,14 +6,14 @@ import java.io.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class Journaler {
+public class WriteAheadLog {
     private final File logFile;
     private final ObjectMapper mapper = new ObjectMapper();
     private final ExecutorService writerService = Executors.newSingleThreadExecutor();
     private final PrintWriter writer;
 
 
-    public Journaler(String dirPath) {
+    public WriteAheadLog(String dirPath) {
         File dir = new File(dirPath);
         if (!dir.exists()) dir.mkdirs();
 
