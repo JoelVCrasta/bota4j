@@ -1,5 +1,6 @@
 package com.b4j.storage.snapshot;
 
+import com.b4j.config.DbConfig;
 import com.b4j.core.Edge;
 import com.b4j.core.Node;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -11,15 +12,20 @@ import java.util.Map;
 import java.util.UUID;
 
 public class SnapshotManager {
+    private final File file;
     private final ObjectMapper smileMapper = new SmileMapper();
 
-    public void save(Map<UUID, Node> nodes, Map<UUID, Edge> edges, File file) throws IOException {
-        GraphSnapshot gs = new GraphSnapshot(nodes.values(), edges.values());
-        smileMapper.writeValue(file, gs);
+    public SnapshotManager(DbConfig config) {
+        this.file = new File(config.getSnapshotPath());
     }
 
-    public GraphSnapshot load(File file) throws IOException {
+    public void save(Map<UUID, Node> nodes, Map<UUID, Edge> edges) throws IOException {
+        Snapshot snapshot = new Snapshot(nodes.values(), edges.values());
+        smileMapper.writeValue(file, snapshot);
+    }
+
+    public Snapshot load() throws IOException {
         if(!file.exists()) return null;
-        return smileMapper.readValue(file, GraphSnapshot.class);
+        return smileMapper.readValue(file, Snapshot.class);
     }
 }

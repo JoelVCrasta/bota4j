@@ -11,7 +11,7 @@ import java.util.Collection;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class GraphSnapshot {
+public class Snapshot {
     private Collection<Node> nodes;
     private Collection<Edge> edges;
 }
