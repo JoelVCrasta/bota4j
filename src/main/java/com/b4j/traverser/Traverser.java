@@ -28,6 +28,10 @@ public class Traverser {
         return this;
     }
 
+    public Traverser node(String label) {
+        return via(label, null);
+    }
+
     public Traverser via(String type, Predicate<Edge> filter) {
         if (currNodes.isEmpty()) return this;
 
@@ -40,6 +44,10 @@ public class Traverser {
                 .collect(Collectors.toSet());
 
         return this;
+    }
+
+    public Traverser via(String edgeType) {
+        return via(edgeType, null);
     }
 
     public Traverser from(Node node) {
