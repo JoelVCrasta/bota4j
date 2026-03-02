@@ -11,8 +11,10 @@ import java.util.UUID;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Edge {
     @Builder.Default
+    @EqualsAndHashCode.Include
     private final UUID id = UUID.randomUUID();
 
     private String type;

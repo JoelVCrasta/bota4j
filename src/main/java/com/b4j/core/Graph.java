@@ -5,6 +5,7 @@ import com.b4j.storage.StorageEngine;
 import com.b4j.storage.snapshot.Snapshot;
 import com.b4j.storage.wal.Operation;
 import com.b4j.storage.wal.TransactionCommand;
+import com.b4j.traverser.Traverser;
 
 import java.util.*;
 
@@ -237,11 +238,19 @@ public class Graph {
         return true;
     }
 
+    public Node getNodeById(UUID id) {
+        return nodes.get(id);
+    }
+
     public List<Node> getNeighbours(Node node) {
         return node.getOutgoing()
                 .stream()
                 .map(Edge::getTo)
                 .toList();
+    }
+
+    public Traverser query() {
+        return new Traverser(this, getNodes());
     }
 
 

@@ -9,8 +9,10 @@ import java.util.*;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Node {
     @Builder.Default
+    @EqualsAndHashCode.Include
     private final UUID id = UUID.randomUUID();
 
     private String label;
