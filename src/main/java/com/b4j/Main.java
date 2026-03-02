@@ -2,63 +2,64 @@ package com.b4j;
 
 import com.b4j.core.Graph;
 import com.b4j.core.Node;
+import com.b4j.traverser.P;
 
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class Main {
     public static void main(String[] args) {
-        Graph g = new Graph("student");
+        Graph g = new Graph("school");
 
-        System.out.println("Starting bulk load to trigger WAL rotation...");
+        Map<String, Object> aliceProps = new HashMap<>();
+        aliceProps.put("name", "Alice");
+        aliceProps.put("index", 1);
+        Node alice = g.addNode("Student", aliceProps);
 
-        for (int i = 0; i < 100000; i++) {
-            Node n = g.addNode("TestNode", Map.of(
-                    "index", i,
-                    "payload", "some_random_long_string_to_fill_up_bytes_" + i
-            ));
+        Map<String, Object> bobProps = new HashMap<>();
+        bobProps.put("name", "Bob");
+        bobProps.put("index", 2);
+        Node bob = g.addNode("Student", bobProps);
 
-            if (i % 1000 == 0) {
-                System.out.println("Inserted " + i + " nodes...");
+        Map<String, Object> csProps = new HashMap<>();
+        csProps.put("name", "Computer Science");
+        Node course = g.addNode("Course", csProps);
+
+        g.addEdge(alice, bob, "FRIEND", new HashMap<>());
+        g.addEdge(bob, course, "ENROLLED_IN", new HashMap<>());
+
+        System.out.println("\nTesting Traversal (Alice -> Friends -> Courses):");
+        List<Node> enrolledCourses = g.query()
+                .from(alice)
+                .via("FRIEND")
+                .via("ENROLLED_IN")
+                .execute();
+
+        enrolledCourses.forEach(n ->
+                System.out.println("Found Course: " + n.getProperties().get("name")));
+
+
+        System.out.println("\nTesting BFS Pathfinding (Alice to CS Course):");
+        List<Node> path = g.query().from(alice)
+                .findPath(P.eq("name", "Computer Science"), 5);
+
+        if (!path.isEmpty()) {
+            System.out.println("Path Found! Length: " + (path.size() - 1));
+            StringBuilder route = new StringBuilder();
+            for (Node n : path) {
+                route.append(n.getProperties().get("name")).append(" (").append(n.getLabel()).append(") -> ");
             }
-
-            // try { Thread.sleep(1); } catch (InterruptedException e) {}
+            System.out.println(route.substring(0, route.length() - 4));
+        } else {
+            System.out.println("No path found.");
         }
 
-        System.out.println("Bulk load finished. Current nodes in memory: " + g.getNodes().size());
-
-
-        try { Thread.sleep(2000); } catch (InterruptedException e) {}
-
-        System.out.println("Stopping graph...");
-        g.stop();
-        System.out.println("Test complete.");
-
-//        Graph g = new Graph("student");
-//
-//        if (g.getNodes().isEmpty()) {
-//            System.out.println("Graph is empty, adding initial data...");
-//
-//            Node alice = g.addNode("Person", Map.of("name", "Alice"));
-//            Node bob = g.addNode("Person", Map.of("name", "Bob"));
-//            g.addEdge(alice, bob, "FOLLOWS", null);
-//        }
-//
-//        System.out.println("\n--- Current Graph Contents ---");
-//
-//        System.out.println("Nodes (" + g.getNodes().size() + "):");
-//        g.getNodes().forEach(node -> {
-//            System.out.println("  ID: " + node.getId() + " | Label: " + node.getLabel() + " | Props: " + node.getProperties());
-//        });
-//
-//        System.out.println("\nEdges (" + g.getEdges().size() + "):");
-//        g.getEdges().forEach(edge -> {
-//            System.out.println("  " + edge.getFrom().getProperties().get("name") +
-//                    " --[" + edge.getType() + "]--> " +
-//                    edge.getTo().getProperties().get("name"));
-//        });
-//
-//        System.out.println("------------------------------\n");
-//
-//        g.stop();
+        System.out.println("\nTesting Property Filter (All students with index > 0):");
+        int count = g.query()
+                .node("Student", P.gt("index", 0))
+                .execute()
+                .size();
+        System.out.println("Result count: " + count);
     }
 }
